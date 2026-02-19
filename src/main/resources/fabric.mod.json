@@ -3,9 +3,9 @@
 	"id": "ordersniper",
 	"version": "${version}",
 	"name": "ordersniper",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "snipes orders on the big donut",
 	"authors": [
-		"Me!"
+		"alkalimetals"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",
@@ -13,7 +13,7 @@
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/ordersniper/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
 		"main": [
 			"com.ordersniper.Ordersniper"
