@@ -82,7 +82,7 @@ public class OrderAutomationHandler {
 
     @SuppressWarnings("null")
     private void handleConfirm(Minecraft client) {
-        if (isContainerOpen(client) && client.player.containerMenu.getSlot(15).getItem().getItemName().contains(Component.literal("CONFIRM"))) {
+        if (isContainerOpen(client) && client.player.containerMenu.getSlot(15).getItem().get(DataComponents.LORE).lines().isEmpty() == false) {
             clickSlot(client, client.player.containerMenu, 15, ClickType.PICKUP);
             tickCooldown = 10;
             _displayClientMessage(client, "§aOrder completed!");
