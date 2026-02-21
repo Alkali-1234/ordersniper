@@ -3,7 +3,8 @@
 	"package": "com.ordersniper.mixin.client",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"ExampleClientMixin"
+		"ExampleClientMixin",
+		"ContainerScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

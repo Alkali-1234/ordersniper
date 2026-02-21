@@ -118,7 +118,7 @@ public class OrderAutomationHandler {
         if (foundSlot >= 0) {
             targetSlot = foundSlot;
             phase = Phase.PHASE_1_CLICK;
-            tickCooldown = 5;
+            tickCooldown = 1;
         } else {
             // No match found — refresh again after cooldown
             tickCooldown = REFRESH_COOLDOWN_TICKS;
@@ -132,7 +132,7 @@ public class OrderAutomationHandler {
         AbstractContainerMenu menu = mc.player.containerMenu;
         clickSlot(mc, menu, targetSlot, ClickType.PICKUP);
         targetSlot = -1;
-        tickCooldown = 5;
+        tickCooldown = 1;
         phase = Phase.PHASE_2_DEPOSIT;
     }
 
@@ -144,7 +144,7 @@ public class OrderAutomationHandler {
     private void handlePhase2(Minecraft mc) {
         // Wait for the new container to open; slot 1 should be empty in a fresh deposit chest.
         if (!isContainerOpen(mc) || mc.player.containerMenu.getSlot(1).hasItem() || mc.player.containerMenu.getSlot(0).hasItem()) {
-            tickCooldown = 1;
+            tickCooldown = 0;
             return;
         }
 
@@ -170,9 +170,10 @@ public class OrderAutomationHandler {
         ItemLore lore = mc.player.containerMenu.getSlot(15).getItem().get(DataComponents.LORE);
         if (lore != null && !lore.lines().isEmpty()) {
             clickSlot(mc, mc.player.containerMenu, 15, ClickType.PICKUP);
-            tickCooldown = 10;
+            tickCooldown = 20;
             _displayClientMessage(mc, "§aOrder completed!");
             phase = Phase.IDLE;
+            toggle(mc);
         }
         // else: keep waiting
     }
