@@ -36,7 +36,8 @@ public class OrderAutomationHandler {
         PHASE_1_REFRESH,
         PHASE_1_CLICK,
         PHASE_2_DEPOSIT,
-        AWAIT_CONFIRM
+        AWAIT_CONFIRM,
+        AUTO_EXIT
     }
 
     private Phase phase = Phase.IDLE;
@@ -70,6 +71,7 @@ public class OrderAutomationHandler {
             case PHASE_1_CLICK   -> handlePhase1Click(client);
             case PHASE_2_DEPOSIT -> handlePhase2(client);
             case AWAIT_CONFIRM   -> handleConfirm(client);
+            case AUTO_EXIT -> autoExit();
         }
     }
 
@@ -118,7 +120,7 @@ public class OrderAutomationHandler {
         if (foundSlot >= 0) {
             targetSlot = foundSlot;
             phase = Phase.PHASE_1_CLICK;
-            tickCooldown = 1;
+            tickCooldown = 0;
         } else {
             // No match found — refresh again after cooldown
             tickCooldown = REFRESH_COOLDOWN_TICKS;
@@ -129,6 +131,8 @@ public class OrderAutomationHandler {
     @SuppressWarnings("null")
     private void handlePhase1Click(Minecraft mc) {
         if (!isContainerOpen(mc)) { phase = Phase.IDLE; return; }
+        //* The container must be refreshed (refresh button must be present in the) */
+        if (mc.player.containerMenu.getSlot(REFRESH_BUTTON_SLOT).hasItem() == false) { return; }
         AbstractContainerMenu menu = mc.player.containerMenu;
         clickSlot(mc, menu, targetSlot, ClickType.PICKUP);
         targetSlot = -1;
@@ -172,10 +176,23 @@ public class OrderAutomationHandler {
             clickSlot(mc, mc.player.containerMenu, 15, ClickType.PICKUP);
             tickCooldown = 20;
             _displayClientMessage(mc, "§aOrder completed!");
-            phase = Phase.IDLE;
-            toggle(mc);
+            //* If auto on then continue */
+            if (OrsConfig.get().automaticRestart) {
+                phase = Phase.AUTO_EXIT;
+            } else {
+                phase = Phase.IDLE;
+                toggle(mc);
+            }
         }
         // else: keep waiting
+    }
+
+    private void autoExit() {
+        Minecraft instance = Minecraft.getInstance();
+        if (isContainerOpen(instance)) {
+            instance.player.closeContainer();
+            phase = Phase.IDLE;
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

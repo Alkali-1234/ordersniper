@@ -1,12 +1,17 @@
 package com.ordersniper.gui;
 
+import com.ordersniper.Ordersniper;
+import com.ordersniper.OrdersniperClient;
 import com.ordersniper.config.OrsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -18,6 +23,8 @@ public class OrsConfigPanel {
 
     private EditBox itemField;
     private EditBox priceField;
+
+    private Button toggleButton;
 
     private int panelX, panelY;
     private boolean initialised = false;
@@ -43,7 +50,21 @@ public class OrsConfigPanel {
         priceField.setMaxLength(32);
         priceField.setValue(String.valueOf(OrsConfig.get().minPrice));
 
+        //* Set togglebutton */
+        String status = OrsConfig.get().automaticRestart == true ? "§aON" : "§4OFF";
+        toggleButton = Button.builder(Component.literal("Auto: " + status), btn -> toggleAuto()).bounds(200, panelX + PADDING, W - PADDING * 2, 20).build();
+
         initialised = true;
+    }
+
+    // Toggle auto
+    public void toggleAuto() {
+        Ordersniper.LOGGER.debug("Toggled auto!");
+        OrsConfig cfg = OrsConfig.get();
+        cfg.automaticRestart = !cfg.automaticRestart;
+        // String status = OrsConfig.get().automaticRestart == true ? "§aON" : "§4OFF";
+        // toggleButton = Button.builder(Component.literal("Auto: " + status), btn -> toggleAuto()).bounds(200, panelX + PADDING, W - PADDING * 2, 12).build();
+        OrsConfig.save();
     }
 
     // ── Render ────────────────────────────────────────────────────────────────
@@ -70,12 +91,20 @@ public class OrsConfigPanel {
         boolean hovered = mouseX >= btnX1 && mouseX <= btnX2 && mouseY >= btnY1 && mouseY <= btnY2;
         gfx.fill(btnX1, btnY1, btnX2, btnY2, hovered ? 0xFF5555FF : 0xFF333366);
         gfx.drawCenteredString(font, "Save", panelX + W / 2, btnY1 + 3, 0xFFFFFFFF);
+        
+        //* Toggle button */
+        String status = OrsConfig.get().automaticRestart == true ? "§aON" : "§4OFF";
+        toggleButton = Button.builder(Component.literal("Auto: " + status), btn -> toggleAuto()).bounds(panelX, 300, W, 20).build();
+        toggleButton.render(gfx, mouseX, mouseY, delta);
     }
 
     // ── Input ─────────────────────────────────────────────────────────────────
 
     public boolean mouseClicked(double mx, double my, int button) {
         if (!initialised) return false;
+        if (toggleButton.mouseClicked(new MouseButtonEvent(mx, my, new MouseButtonInfo(button, 0)), false)) {
+            return true;
+        };
 
         int btnX1 = panelX + PADDING;
         int btnX2 = panelX + W - PADDING;

@@ -16,6 +16,7 @@ public class OrsConfig {
     // ── Fields ────────────────────────────────────────────────────────────────
     public String targetItem  = "minecraft:stone";
     public double minPrice    = 500.0;
+    public Boolean automaticRestart = false;
 
     // ── Singleton ─────────────────────────────────────────────────────────────
     private static OrsConfig INSTANCE;
