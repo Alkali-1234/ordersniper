@@ -120,7 +120,7 @@ public class OrderAutomationHandler {
         if (foundSlot >= 0) {
             targetSlot = foundSlot;
             phase = Phase.PHASE_1_CLICK;
-            tickCooldown = 0;
+            tickCooldown = 5;
         } else {
             // No match found — refresh again after cooldown
             tickCooldown = REFRESH_COOLDOWN_TICKS;
@@ -131,8 +131,6 @@ public class OrderAutomationHandler {
     @SuppressWarnings("null")
     private void handlePhase1Click(Minecraft mc) {
         if (!isContainerOpen(mc)) { phase = Phase.IDLE; return; }
-        //* The container must be refreshed (refresh button must be present in the) */
-        if (mc.player.containerMenu.getSlot(REFRESH_BUTTON_SLOT).hasItem() == false) { return; }
         AbstractContainerMenu menu = mc.player.containerMenu;
         clickSlot(mc, menu, targetSlot, ClickType.PICKUP);
         targetSlot = -1;
@@ -187,11 +185,24 @@ public class OrderAutomationHandler {
         // else: keep waiting
     }
 
+    // Helper for the autoExit function
+    private int exitStatus = 0;
+
     private void autoExit() {
         Minecraft instance = Minecraft.getInstance();
-        if (isContainerOpen(instance)) {
+        if (isContainerOpen(instance) && exitStatus == 0) {
             instance.player.closeContainer();
+            phase = Phase.AUTO_EXIT;
+            exitStatus = 1;
+            tickCooldown = 5;
+            return;
+        }
+        if (isContainerOpen(instance) && exitStatus == 1) {
+            clickSlot(instance, instance.player.containerMenu, REFRESH_BUTTON_SLOT, ClickType.PICKUP);
             phase = Phase.IDLE;
+            tickCooldown = 5;
+            exitStatus = 0;
+            return;
         }
     }
 
