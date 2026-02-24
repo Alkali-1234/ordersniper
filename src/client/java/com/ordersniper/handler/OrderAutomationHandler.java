@@ -120,7 +120,7 @@ public class OrderAutomationHandler {
         if (foundSlot >= 0) {
             targetSlot = foundSlot;
             phase = Phase.PHASE_1_CLICK;
-            tickCooldown = 5;
+            tickCooldown = 2;
         } else {
             // No match found — refresh again after cooldown
             tickCooldown = REFRESH_COOLDOWN_TICKS;
